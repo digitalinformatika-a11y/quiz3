@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis 3: Arsitektur CPU & Gerbang Logika</title>
+    <style>
+        :root {
+            --bg-main: #f4f6fa;        /* Latar lab komputer */
+            --bg-card: #ffffff;
+            --cpu-dark: #1e1b4b;       /* Ungu gelap sirkuit induk */
+            --logic-purple: #9b59b6;   /* Ungu identitas Kuis 3 */
+            --purple-glow: rgba(155, 89, 182, 0.12);
+            --text-primary: #1f2937;
+            --text-secondary: #4b5563;
+            --border-line: #d1d5db;
+            --success-color: #10b981;
+            --success-bg: rgba(16, 185, 129, 0.1);
+            --wrong-color: #ef4444;
+            --wrong-bg: #fef2f2;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            padding: 0 0 50px 0;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 780px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header Gerbang Kontrol Arsitektur */
+        header {
+            background-color: var(--cpu-dark);
+            color: #ffffff;
+            padding: 35px 25px;
+            margin-top: 25px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px -5px rgba(30, 27, 75, 0.15);
+            border-left: 6px solid var(--logic-purple);
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::after {
+            content: "[ LOGIC_GATE: ONLINE ]";
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            font-size: 11px;
+            color: var(--logic-purple);
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        header h1 {
+            font-size: 23px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #ffffff;
+        }
+
+        header .description {
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        /* Card Wrapper */
+        .question-card {
+            background: var(--bg-card);
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 25px;
+            margin-top: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.03);
+            transition: all 0.2s ease;
+        }
+
+        /* Kartu Registrasi Peserta */
+        .identity-card {
+            border: 2px solid var(--cpu-dark);
+            background: #ffffff;
+        }
+
+        .identity-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 15px;
+        }
+
+        @media (max-width: 550px) {
+            .identity-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--cpu-dark);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 14px;
+            color: var(--text-primary);
+            background-color: #f9fafb;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .form-group input:focus {
+            background-color: #fff;
+            border-color: var(--logic-purple);
+            box-shadow: 0 0 0 4px var(--purple-glow);
+        }
+
+        /* Pembatas Jalur Bus Data Logika */
+        .section-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin: 40px 0 10px 0;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-title::after {
+            content: '';
+            flex: 1;
+            height: 2px;
+            background: repeating-linear-gradient(90deg, var(--border-line), var(--border-line) 4px, transparent 4px, transparent 8px);
+        }
+
+        /* Teks Pertanyaan */
+        .question-text {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--cpu-dark);
+            margin-bottom: 18px;
+        }
+
+        /* Container Opsi Gerbang Logika */
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 14px 16px;
+            background: #f9fafb;
+            border: 1px solid var(--border-line);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            color: var(--text-primary);
+            transition: all 0.15s ease;
+        }
+
+        .option-label:hover {
+            background: #f3f4f6;
+            border-color: var(--text-secondary);
+        }
+
+        /* Desain Kustom Input Radio */
+        .option-label input[type="radio"] {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border: 2px solid var(--border-line);
+            border-radius: 50%;
+            margin-right: 14px;
+            outline: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            background: #ffffff;
+        }
+
+        .option-label input[type="radio"]::before {
+            content: "";
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--logic-purple);
+            transform: scale(0);
+            transition: transform 0.15s ease;
+        }
+
+        .option-label input[type="radio"]:checked {
+            border-color: var(--logic-purple);
+        }
+
+        .option-label input[type="radio"]:checked::before {
+            transform: scale(1);
+        }
+
+        /* Status Aktif Komponen */
+        .option-label:has(input[type="radio"]:checked) {
+            background-color: var(--purple-glow);
+            border-color: var(--logic-purple);
+            font-weight: 700;
+        }
+
+        /* Area Input Esai */
+        .essay-input {
+            width: 100%;
+            min-height: 100px;
+            padding: 14px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            background: #f9fafb;
+            resize: vertical;
+            font-size: 14px;
+            color: var(--text-primary);
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .essay-input:focus {
+            background: #fff;
+            border-color: var(--logic-purple);
+            box-shadow: 0 0 0 4px var(--purple-glow);
+        }
+
+        /* Tombol Eksekusi / Kirim */
+        .btn-submit {
+            display: block;
+            width: 100%;
+            padding: 18px;
+            background-color: var(--logic-purple);
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-top: 35px;
+            box-shadow: 0 4px 12px rgba(155, 89, 182, 0.2);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-submit:hover {
+            background-color: #8e44ad;
+            box-shadow: 0 6px 20px rgba(142, 68, 173, 0.3);
+        }
+
+        /* Modul Umpan Balik Validasi */
+        .feedback {
+            margin-top: 15px;
+            padding: 12px 16px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 700;
+            display: none;
+        }
+
+        .feedback.correct {
+            display: block;
+            background: var(--success-bg);
+            color: #065f46;
+            border: 1px solid var(--success-color);
+        }
+
+        .feedback.wrong {
+            display: block;
+            background: var(--wrong-bg);
+            color: #991b1b;
+            border: 1px solid var(--wrong-color);
+        }
+
+        .kunci-esai {
+            display: block;
+            margin-top: 6px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+
+        /* Monitor Output Hasil Akhir */
+        #result-box {
+            display: none;
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 12px;
+            background: #ffffff;
+            border: 2px solid var(--success-color);
+            text-align: center;
+            box-shadow: 0 10px 25px -5px rgba(16, 185, 129, 0.15);
+        }
+
+        .score-text {
+            font-size: 24px;
+            font-weight: 800;
+            color: #065f46;
+            margin-bottom: 4px;
+        }
+
+        #score-details {
+            font-size: 14px;
+            color: #047857;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>CON_QUIZ_03: CPU ARCHITECTURE & LOGIC GATES</h1>
+        <p class="description">Evaluasi Aliran Instruksi Logika Digital Biner pada Unit Pemroses Sentral</p>
+    </header>
+
+    <form id="quiz-form">
+        <div class="question-card identity-card">
+            <div class="question-text" style="margin-bottom: 0;">// REGISTER_USER_IDENTITY</div>
+            <div class="identity-grid">
+                <div class="form-group">
+                    <label>Nama Lengkap</label>
+                    <input type="text" id="siswa-nama" required placeholder="Masukkan nama peserta...">
+                </div>
+                <div class="form-group">
+                    <label>Kelas / Kluster</label>
+                    <input type="text" id="siswa-kelas" required placeholder="Contoh: X RPL 1">
+                </div>
+            </div>
+        </div>
+
+        <div class="section-title">BLOCK_01: PILIHAN GANDA</div>
+
+        <div class="question-card">
+            <div class="question-text">01. CPU merupakan ....</div>
+            <div class="options-container">
+                <label class="option-label"><input type="radio" name="pg1" value="A"> A. Perangkat Input</label>
+                <label class="option-label"><input type="radio" name="pg1" value="B"> B. Otak Komputer</label>
+                <label class="option-label"><input type="radio" name="pg1" value="C"> C. Perangkat Output</label>
+                <label class="option-label"><input type="radio" name="pg1" value="D"> D. Penyimpanan</label>
+            </div>
+            <div class="feedback" id="fb-pg1"></div>
+        </div>
+
+        <div class="question-card">
+            <div class="question-text">02. CPU singkatan dari ....</div>
+            <div class="options-container">
+                <label class="option-label"><input type="radio" name="pg2" value="A"> A. Computer Processing Unit</label>
+                <label class="option-label"><input type="radio" name="pg2" value="B"> B. Central Program Unit</label>
+                <label class="option-label"><input type="radio" name="pg2" value="C"> C. Central Processing Unit</label>
+                <label class="option-label"><input type="radio" name="pg2" value="D"> D. Control Processing Unit</label>
+            </div>
+            <div class="feedback" id="fb-pg2"></div>
+        </div>
+
+        <div class="question-card">
+            <div class="question-text">03. ALU berfungsi untuk ....</div>
+            <div class="options-container">
+                <label class="option-label"><input type="radio" name="pg3" value="A"> A. Menampilkan gambar</label>
+                <label class="option-label"><input type="radio" name="pg3" value="B"> B. Operasi aritmatika dan logika</label>
+                <label class="option-label"><input type="radio" name="pg3" value="C"> C. Menyimpan data</label>
+                <label class="option-label"><input type="radio" name="pg3" value="D"> D. Mengendalikan monitor</label>
+            </div>
+            <div class="feedback" id="fb-pg3"></div>
+        </div>
+
+        <div class="question-card">
+            <div class="question-text">04. Gerbang logika bekerja menggunakan bilangan ....</div>
+            <div class="options-container">
+                <label class="option-label"><input type="radio" name="pg4" value="A"> A. Desimal</label>
+                <label class="option-label"><input type="radio" name="pg4" value="B"> B. Heksadesimal</label>
+                <label class="option-label"><input type="radio" name="pg4" value="C"> C. Biner</label>
+                <label class="option-label"><input type="radio" name="pg4" value="D"> D. Oktal</label>
+            </div>
+            <div class="feedback" id="fb-pg4"></div>
+        </div>
+
+        <div class="question-card">
+            <div class="question-text">05. Gerbang NOT berfungsi untuk ....</div>
+            <div class="options-container">
+                <label class="option-label"><input type="radio" name="pg5" value="A"> A. Menjumlahkan data</label>
+                <label class="option-label"><input type="radio" name="pg5" value="B"> B. Membalik nilai input</label>
+                <label class="option-label"><input type="radio" name="pg5" value="C"> C. Menyimpan data</label>
+                <label class="option-label"><input type="radio" name="pg5" value="D"> D. Menghapus data</label>
+            </div>
+            <div class="feedback" id="fb-pg5"></div>
+        </div>
+
+        <div class="section-title">BLOCK_02: ANALISIS ESAI</div>
+
+        <div class="question-card">
+            <div class="question-text">01. Jelaskan pengertian CPU!</div>
+            <textarea class="essay-input" id="essay1" placeholder="Masukkan argumentasi teknis Anda..."></textarea>
+            <div class="feedback" id="fb-essay1"></div>
+        </div>
+
+        <div class="question-card">
+            <div class="question-text">02. Mengapa CPU disebut otak komputer?</div>
+            <textarea class="essay-input" id="essay2" placeholder="Masukkan argumentasi teknis Anda..."></textarea>
+            <div class="feedback" id="fb-essay2"></div>
+        </div>
+
+        <div class="question-card">
+            <div class="question-text">03. Sebutkan bagian-bagian utama CPU!</div>
+            <textarea class="essay-input" id="essay3" placeholder="Masukkan argumentasi teknis Anda..."></textarea>
+            <div class="feedback" id="fb-essay3"></div>
+        </div>
+
+        <div class="question-card">
+            <div class="question-text">04. Jelaskan fungsi ALU!</div>
+            <textarea class="essay-input" id="essay4" placeholder="Masukkan argumentasi teknis Anda..."></textarea>
+            <div class="feedback" id="fb-essay4"></div>
+        </div>
+
+        <div class="question-card">
+            <div class="question-text">05. Sebutkan 7 jenis gerbang logika!</div>
+            <textarea class="essay-input" id="essay5" placeholder="Masukkan argumentasi teknis Anda..."></textarea>
+            <div class="feedback" id="fb-essay5"></div>
+        </div>
+
+        <button type="button" class="btn-submit" onclick="hitungSkor()">COMPILE & RUN SUBMISSION</button>
+    </form>
+
+    <div id="result-box">
+        <div class="score-text" id="score-display">Skor Anda: 0 / 100</div>
+        <p id="score-details">Pilihan Ganda: 0 poin | Evaluasi Esai: 0 poin</p>
+    </div>
+</div>
+
+<script>
+    const kunciPG = { pg1: "B", pg2: "C", pg3: "B", pg4: "C", pg5: "B" };
+    const kunciEssay = {
+        essay1: { keywords: ["komponen utama", "memproses data", "menjalankan instruksi", "pemroses", "proses data", "eksekusi"], minMatch: 1, jawabanSempurna: "CPU adalah komponen utama komputer yang bertugas memproses data dan menjalankan instruksi." },
+        essay2: { keywords: ["mengendalikan", "mengatur", "seluruh aktivitas", "pusat kendali", "mengontrol"], minMatch: 1, jawabanSempurna: "Karena CPU mengendalikan dan mengatur seluruh aktivitas serta proses kerja komputer." },
+        essay3: { keywords: ["control unit", "cu", "arithmetic logic unit", "alu", "register"], minMatch: 2, jawabanSempurna: "Control Unit (CU), Arithmetic Logic Unit (ALU), dan Register." },
+        essay4: { keywords: ["operasi aritmatika", "logika", "perhitungan", "matematika"], minMatch: 1, jawabanSempurna: "ALU berfungsi melakukan operasi aritmatika (perhitungan matematika) dan operasi logika sesuai instruksi." },
+        essay5: { keywords: ["and", "or", "not", "nand", "nor", "xor", "xnor"], minMatch: 4, jawabanSempurna: "OR, NOR, AND, NAND, XOR, XNOR, dan NOT." }
+    };
+
+    function hitungSkor() {
+        const namaSiswa = document.getElementById("siswa-nama").value.trim();
+        const kelasSiswa = document.getElementById("siswa-kelas").value.trim();
+
+        if (namaSiswa === "" || kelasSiswa === "") {
+            alert("Mohon isi Nama Lengkap dan Kelas terlebih dahulu di bagian atas!");
+            return;
+        }
+
+        let skorPG = 0; let skorEssay = 0;
+        const bobotPG = 10; const bobotEssay = 10;
+
+        for (let i = 1; i <= 5; i++) {
+            const fieldName = `pg${i}`;
+            const radioButtons = document.getElementsByName(fieldName);
+            let jawabanUser = "";
+            for (const radio of radioButtons) { if (radio.checked) { jawabanUser = radio.value; break; } }
+
+            const feedbackElement = document.getElementById(`fb-${fieldName}`);
+            if (jawabanUser === kunciPG[fieldName]) {
+                skorPG += bobotPG;
+                feedbackElement.className = "feedback correct";
+                feedbackElement.innerHTML = `[VALID] Jawaban terverifikasi (${jawabanUser})`;
+            } else {
+                feedbackElement.className = "feedback wrong";
+                feedbackElement.innerHTML = `[INVALID] Kunci Logika: (${kunciPG[fieldName]})`;
+            }
+        }
+
+        for (let i = 1; i <= 5; i++) {
+            const fieldId = `essay${i}`;
+            const jawabanUser = document.getElementById(fieldId).value.toLowerCase().trim();
+            const feedbackElement = document.getElementById(`fb-${fieldId}`);
+            const aturanKunci = kunciEssay[fieldId];
+            let jumlahCocok = 0;
+
+            aturanKunci.keywords.forEach(k => { if (jawabanUser.includes(k.toLowerCase())) jumlahCocok++; });
+
+            if (jawabanUser === "") {
+                feedbackElement.className = "feedback wrong";
+                feedbackElement.innerHTML = `[FATAL_ERROR] Input kosong.<br><span class="kunci-esai"><b>Sistem Ref:</b> ${aturanKunci.jawabanSempurna}</span>`;
+            } else if (jumlahCocok >= aturanKunci.minMatch) {
+                skorEssay += bobotEssay;
+                feedbackElement.className = "feedback correct";
+                feedbackElement.innerHTML = `[VALID] Logika argumentasi sesuai.<br><span class="kunci-esai"><b>Sistem Ref:</b> ${aturanKunci.jawabanSempurna}</span>`;
+            } else {
+                feedbackElement.className = "feedback wrong";
+                feedbackElement.innerHTML = `[WARN] Keyword utama tidak ditemukan.<br><span class="kunci-esai"><b>Sistem Ref:</b> ${aturanKunci.jawabanSempurna}</span>`;
+            }
+        }
+
+        const totalSkor = skorPG + skorEssay;
+        document.getElementById("score-display").innerText = `Skor Anda: ${totalSkor} / 100`;
+        document.getElementById("score-details").innerText = `Pilihan Ganda: ${skorPG} poin | Evaluasi Esai: ${skorEssay} poin`;
+        
+        const resultBox = document.getElementById("result-box");
+        resultBox.style.display = "block";
+        resultBox.scrollIntoView({ behavior: 'smooth' });
+
+        // ENDPOINT SUBMISSION GOOGLE FORM QUIZ 3
+        const formURL = "https://docs.google.com/forms/u/0/d/e/1FAIpQLScn1K6Akl2WiahvEvDIHwL2ZSEhn6cPJvbNZp3hPOFfFPKqqA/formResponse";
+        const formData = new FormData();
+        formData.append("entry.2043678085", namaSiswa);
+        formData.append("entry.1486073305", kelasSiswa);
+        formData.append("entry.1114613280", totalSkor);
+
+        fetch(formURL, { method: "POST", mode: "no-cors", body: formData })
+        .then(() => { alert("Jawaban diperiksa! Skor Anda telah berhasil direkam ke Google Form Kuis 3."); })
+        .catch(() => { alert("Nilai berhasil dihitung, namun gagal menyimpannya ke spreadsheet."); });
+    }
+</script>
+</body>
+</html>
